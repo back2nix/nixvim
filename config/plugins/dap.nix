@@ -67,25 +67,38 @@
       stopOnEntry = false;
     };
 
+    bashDebugExtension = pkgs.vscode-utils.buildVscodeMarketplaceExtension {
+      mktplcRef = {
+        name = "bash-debug";
+        publisher = "rogalmic";
+        version = "0.3.9";
+        hash = "sha256-f8FUZCvz/PonqQP9RCNbyQLZPnN5Oce0Eezm/hD19Fg=";
+      };
+    };
+    bashDebugExtensionPath = "${bashDebugExtension}/share/vscode/extensions/rogalmic.bash-debug";
+    bundledBashdb = "${bashDebugExtensionPath}/bashdb_dir/bashdb";
+    bundledBashdbLib = "${bashDebugExtensionPath}/bashdb_dir";
+
     # not working
     # bashdb-5.0-1.1.2/bin/bashdb exited with code: 1
-    sh-config = lib.mkIf pkgs.stdenv.isLinux {
+    sh-config = {
       type = "bashdb";
       request = "launch";
       name = "Launch (BashDB)";
       showDebugOutput = true;
-      pathBashdb = "${lib.getExe pkgs.bashdbInteractive}";
-      pathBashdbLib = "${pkgs.bashdbInteractive}/share/basdhb/lib/";
+      pathBashdb = bundledBashdb;
+      pathBashdbLib = bundledBashdbLib;
       trace = true;
       file = ''''${file}'';
       program = ''''${file}'';
       cwd = ''''${workspaceFolder}'';
-      pathCat = "cat";
+      pathCat = "${lib.getExe' pkgs.coreutils "cat"}";
       pathBash = "${lib.getExe pkgs.bashInteractive}";
-      pathMkfifo = "mkfifo";
-      pathPkill = "pkill";
-      args = {};
-      env = {};
+      pathMkfifo = "${lib.getExe' pkgs.coreutils "mkfifo"}";
+      pathPkill = "${lib.getExe' pkgs.procps "pkill"}";
+      args.__raw = "{}";
+      argsString = "";
+      env.__raw = "{}";
       terminalKind = "integrated";
     };
   in {
@@ -133,10 +146,20 @@
       };
 
       adapters = {
+        servers.bashdb = lib.mkIf pkgs.stdenv.isLinux {
+          host = "127.0.0.1";
+          port = "\${port}";
+          executable = {
+            command = lib.getExe pkgs.nodejs;
+            args = [
+              "${bashDebugExtensionPath}/out/bashDebug.js"
+              "--server=\${port}"
+            ];
+          };
+        };
         executables = {
           # not working
           # bashdb-5.0-1.1.2/bin/bashdb exited with code: 1
-          bashdb = lib.mkIf pkgs.stdenv.isLinux {command = "${lib.getExe pkgs.bashdbInteractive}";};
 
           cppdbg = {
             command = "gdb";
