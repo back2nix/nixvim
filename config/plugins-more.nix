@@ -485,7 +485,15 @@ in {
           pyright.enable = true;
           marksman.enable = true;
           # ИСПРАВЛЕНО: nil-ls -> nil_ls
-          nil_ls.enable = true;
+          nil_ls = {
+            enable = true;
+            # Отключаем всплывающее окно "Some flake inputs are not available. Fetch them now?"
+            # nixvim сам оборачивает settings в секцию "nil".
+            settings.nix.flake = {
+              autoArchive = false;
+              autoEvalInputs = false;
+            };
+          };
           nixd.enable = true;
           dockerls.enable = true;
           bashls.enable = true;
