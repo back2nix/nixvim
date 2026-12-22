@@ -65,7 +65,7 @@ in {
         xclip.enable = true;
 
         # Для macOS (оставляем как было, хотя обычно там pbcopy)
-        xsel.enable = pkgs.stdenv.isDarwin;
+        xsel.enable = pkgs.stdenv.hostPlatform.isDarwin;
       };
     };
 
@@ -110,7 +110,7 @@ in {
       stylua
       ruff
       alejandra
-      typescript
+      typescript_5 # typescript 7 (нативный) без tsserver.js — ломает typescript-tools
     ];
     globals = {
       mapleader = " ";

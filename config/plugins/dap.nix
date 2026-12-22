@@ -3,7 +3,6 @@
   inputs,
   lib,
   pkgs,
-  helpers,
   ...
 }: {
   options = {
@@ -132,13 +131,13 @@
       configurations = {
         # not working
         # bashdb-5.0-1.1.2/bin/bashdb exited with code: 1
-        sh = lib.optionals pkgs.stdenv.isLinux [sh-config];
+        sh = lib.optionals pkgs.stdenv.hostPlatform.isLinux [sh-config];
 
-        c = [lldb-config] ++ lib.optionals pkgs.stdenv.isLinux [gdb-config gdb-args-config];
+        c = [lldb-config] ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [gdb-config gdb-args-config];
 
         cpp =
           [lldb-config]
-          ++ lib.optionals pkgs.stdenv.isLinux [
+          ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
             gdb-config
             gdb-args-config
             # codelldb-config
@@ -146,7 +145,7 @@
       };
 
       adapters = {
-        servers.bashdb = lib.mkIf pkgs.stdenv.isLinux {
+        servers.bashdb = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
           host = "127.0.0.1";
           port = "\${port}";
           executable = {
@@ -179,7 +178,7 @@
 
           lldb = {
             command = lib.getExe' pkgs.lldb (
-              if pkgs.stdenv.isLinux
+              if pkgs.stdenv.hostPlatform.isLinux
               then "lldb-dap"
               else "lldb-vscode"
             );
@@ -258,7 +257,7 @@
       end
 
       -- Setup VS Code file support
-      require("dap.ext.vscode").load_launchjs(nil, ${helpers.toLuaObject config.nvim.dap.vscode-adapters})
+      require("dap.ext.vscode").load_launchjs(nil, ${lib.nixvim.toLuaObject config.nvim.dap.vscode-adapters})
 
       require('dap-python').test_runner = "pytest"
     '';

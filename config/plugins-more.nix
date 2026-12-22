@@ -11,14 +11,16 @@ in {
     plugins = {
       ollama = {
         enable = true;
-        url = "http://127.0.0.1:11434";
-        model = "llama3";
+        settings = {
+          url = "http://127.0.0.1:11434";
+          model = "llama3";
 
-        prompts = {
-          mathproof = {
-            prompt = "Отвечай пользователю на русском языке";
-            model = "mistral";
-            inputLabel = "> ";
+          prompts = {
+            mathproof = {
+              prompt = "Отвечай пользователю на русском языке";
+              model = "mistral";
+              input_label = "> ";
+            };
           };
         };
       };
@@ -145,7 +147,7 @@ in {
       commentary.enable = true;
       diffview = {
         enable = true;
-        diffBinaries = true;
+        settings.diff_binaries = true;
       };
       fugitive.enable = true;
       gitsigns = {
@@ -160,24 +162,26 @@ in {
       navbuddy.enable = true;
       neo-tree = {
         enable = true;
-        enableDiagnostics = true;
-        enableGitStatus = true;
-        enableModifiedMarkers = true;
-        enableRefreshOnWrite = true;
-        closeIfLastWindow = true;
-        popupBorderStyle = "rounded";
-        buffers = {
-          bindToCwd = false;
-          followCurrentFile = {
-            enabled = true;
-            leaveDirsOpen = true;
+        settings = {
+          enable_diagnostics = true;
+          enable_git_status = true;
+          enable_modified_markers = true;
+          enable_refresh_on_write = true;
+          close_if_last_window = true;
+          popup_border_style = "rounded";
+          buffers = {
+            bind_to_cwd = false;
+            follow_current_file = {
+              enabled = true;
+              leave_dirs_open = true;
+            };
           };
-        };
-        window = {
-          width = 40;
-          height = 15;
-          autoExpandWidth = false;
-          mappings = {"<space>" = "none";};
+          window = {
+            width = 40;
+            height = 15;
+            auto_expand_width = false;
+            mappings = {"<space>" = "none";};
+          };
         };
       };
 
@@ -463,7 +467,6 @@ in {
             };
           };
           svelte.enable = false;
-          vuels.enable = false;
           # ИСПРАВЛЕНО: tsserver -> ts_ls
           ts_ls = {
             enable = true;
@@ -480,7 +483,6 @@ in {
           cssls.enable = true;
           # tailwindcss.enable = true;
           html.enable = true;
-          astro.enable = true;
           jsonls.enable = true;
           pyright.enable = true;
           marksman.enable = true;
@@ -498,8 +500,6 @@ in {
           dockerls.enable = true;
           bashls.enable = true;
           clangd.enable = true;
-          # ИСПРАВЛЕНО: csharp-ls -> csharp_ls
-          csharp_ls.enable = true;
           eslint.enable = true;
           terraformls.enable = true;
           yamlls.enable = true;
@@ -572,8 +572,8 @@ in {
         enable = true;
         # ИСПРАВЛЕНО: Возвращаем структуру к оригинальной, где настройки cmp
         # находятся внутри блока `cmp`.
-        cmp = {
-          enable = true;
+        cmp.enable = true;
+        settings.cmp = {
           # `mode` опция не является частью этого плагина, она относится к `lspkind.cmp_format`
           # и передается ему через `cmp.settings.formatting.format`
           menu = {
